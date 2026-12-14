@@ -49,6 +49,7 @@ export const projectsData: Project[] = [
     description: 'I built Sikdo as a browser fighting game with a 60 Hz combat engine, Canvas rendering, and match replays recorded from player inputs. Online duels connect players through PeerJS, with rollback netcode that reconciles delayed inputs. I added unit tests for combat, rollback, replays, and room handling with Vitest.',
     stack: 'TypeScript · Vite · Canvas API · WebRTC (PeerJS) · Rollback Netcode · Vitest',
     image: '/projects/sikdo-showcase.webp',
+    demoUrl: 'https://sikdo.vercel.app/',
     repoUrl: 'https://github.com/robertterquin/Sikdo',
   },
   {
