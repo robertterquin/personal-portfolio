@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#12100e" />
+    <meta name="theme-color" content="#070606" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Page not found — Robert Terquin</title>
@@ -15,8 +15,16 @@
 
     <script>
       (function() {
-        if (localStorage.getItem('rt_theme') === 'day') {
+        var isDay = false;
+        try {
+          isDay = localStorage.getItem('rt_theme') === 'day';
+        } catch (_err) {
+          isDay = false;
+        }
+        if (isDay) {
           document.documentElement.classList.replace('theme-night', 'theme-day');
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#f4f0e8');
         }
       })();
     </script>
