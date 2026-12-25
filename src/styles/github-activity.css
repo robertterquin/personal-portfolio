@@ -153,7 +153,6 @@ html.theme-day .heatmap-card {
   cursor: pointer;
   outline: none;
   position: relative;
-  will-change: transform, opacity;
   transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), outline 0.14s ease, box-shadow 0.14s ease;
 }
 

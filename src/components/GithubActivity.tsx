@@ -30,7 +30,9 @@ export const GithubActivity: React.FC = () => {
   );
   const [totalCount, setTotalCount] = useState<number>(verifiedData.total.lastYear);
   const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
   const scrollStageRef = useRef<HTMLDivElement>(null);
+  const cellRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   const username = 'robertterquin';
 
@@ -71,6 +73,32 @@ export const GithubActivity: React.FC = () => {
   }, [username]);
 
   const todayEntry = contributions[contributions.length - 1];
+  const lastValidIndex = Math.max(0, contributions.length - 1);
+  const activeTabIndex =
+    focusedIndex !== null && focusedIndex <= lastValidIndex ? focusedIndex : lastValidIndex;
+
+  const isLatestActuallyToday = React.useMemo(() => {
+    if (!todayEntry) return false;
+    const now = new Date();
+    const localIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const utcIso = now.toISOString().slice(0, 10);
+    return todayEntry.date === localIso || todayEntry.date === utcIso;
+  }, [todayEntry]);
+
+  const handleCellKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight') nextIndex = Math.min(lastValidIndex, index + 7);
+    else if (e.key === 'ArrowLeft') nextIndex = Math.max(0, index - 7);
+    else if (e.key === 'ArrowDown') nextIndex = Math.min(lastValidIndex, index + 1);
+    else if (e.key === 'ArrowUp') nextIndex = Math.max(0, index - 1);
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = lastValidIndex;
+
+    if (nextIndex === null || nextIndex === index) return;
+    e.preventDefault();
+    setFocusedIndex(nextIndex);
+    cellRefs.current[nextIndex]?.focus();
+  };
 
   const stats = React.useMemo(() => computeContributionStats(contributions), [contributions]);
 
@@ -223,7 +251,7 @@ export const GithubActivity: React.FC = () => {
                   viewport={{ once: true, amount: 0.15 }}
                 >
                   {displayDays.map((day, index) => {
-                    const isToday = day.date === todayEntry?.date;
+                    const isLatest = day.date === todayEntry?.date;
                     const isFuture = day.isFuture;
                     const col = Math.floor(index / 7);
                     const row = index % 7;
@@ -232,17 +260,25 @@ export const GithubActivity: React.FC = () => {
                     return (
                       <div
                         key={day.date}
+                        ref={(el) => {
+                          cellRefs.current[index] = el;
+                        }}
                         style={{ '--cell-delay': `${delay}s` } as React.CSSProperties}
-                        className={`heatmap-cell level-${day.level}${isToday ? ' cell-today' : ''}${isFuture ? ' cell-future' : ''}`}
+                        className={`heatmap-cell level-${day.level}${isLatest ? ' cell-today' : ''}${isFuture ? ' cell-future' : ''}`}
                         onMouseEnter={() => !isFuture && setHoveredDay(day)}
                         onMouseLeave={() => setHoveredDay(null)}
-                        tabIndex={isFuture ? -1 : 0}
-                        onFocus={() => !isFuture && setHoveredDay(day)}
+                        tabIndex={isFuture ? -1 : index === activeTabIndex ? 0 : -1}
+                        onKeyDown={(e) => !isFuture && handleCellKeyDown(e, index)}
+                        onFocus={() => {
+                          if (isFuture) return;
+                          setFocusedIndex(index);
+                          setHoveredDay(day);
+                        }}
                         onBlur={() => setHoveredDay(null)}
                         aria-label={
                           isFuture
                             ? undefined
-                            : `${day.count} contributions on ${formatDate(day.date)}${isToday ? ' (Today)' : ''}`
+                            : `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${formatDate(day.date)}${isLatest && isLatestActuallyToday ? ' (Today)' : ''}`
                         }
                       />
                     );
@@ -263,11 +299,12 @@ export const GithubActivity: React.FC = () => {
               {hoveredDay ? (
                 <>
                   <strong>{hoveredDay.count}</strong> {hoveredDay.count === 1 ? 'contribution' : 'contributions'} · {formatDate(hoveredDay.date)}
-                  {hoveredDay.date === todayEntry?.date && ' (Today)'}
+                  {hoveredDay.date === todayEntry?.date && isLatestActuallyToday && ' (Today)'}
                 </>
               ) : todayEntry ? (
                 <>
-                  <strong>{todayEntry.count}</strong> {todayEntry.count === 1 ? 'contribution' : 'contributions'} today · {formatDate(todayEntry.date)}
+                  <strong>{todayEntry.count}</strong> {todayEntry.count === 1 ? 'contribution' : 'contributions'}{' '}
+                  {isLatestActuallyToday ? 'today' : 'latest'} · {formatDate(todayEntry.date)}
                 </>
               ) : (
                 <span className="inspection-cue">Hover a square to inspect a day</span>
