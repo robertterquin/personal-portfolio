@@ -1,6 +1,6 @@
 # robertterquin.com
 
-Personal portfolio of **Robert Terquin Laqui**, a software engineer focused on cross-platform mobile and web systems.
+Personal portfolio of **Robert Terquin Laqui**, a full-stack developer specializing in web platforms and cross-platform mobile apps.
 
 **Live:** [robertterquin.com](https://robertterquin.com)
 
