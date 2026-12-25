@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@iconify/react';
+import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { motion, AnimatePresence, useReducedMotion, type Variants } from 'motion/react';
 import type { CredentialItem } from '../types';
 import { capabilityGroups, credentialsData } from '../data/portfolioData';
@@ -32,6 +33,10 @@ export const ToolkitSection: React.FC = () => {
   const isReducedMotion = Boolean(shouldReduceMotion);
 
   const [selectedCert, setSelectedCert] = useState<CredentialItem | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const isModalOpen = selectedCert !== null;
 
   const selectedIndex = selectedCert
     ? credentialsData.findIndex((c) => c.index === selectedCert.index)
@@ -51,8 +56,30 @@ export const ToolkitSection: React.FC = () => {
     setSelectedCert(credentialsData[nextIndex]);
   }, [selectedIndex]);
 
+  // Lock background scroll (both native and GSAP ScrollSmoother) and manage focus on open/close.
   useEffect(() => {
-    if (!selectedCert) return;
+    if (!isModalOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const smoother = ScrollSmoother.get();
+    smoother?.paused(true);
+
+    const rafId = window.requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      document.body.style.overflow = originalOverflow;
+      smoother?.paused(false);
+      triggerRef.current?.focus();
+    };
+  }, [isModalOpen]);
+
+  // Keyboard navigation and focus trap inside the open dialog.
+  useEffect(() => {
+    if (!isModalOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -61,18 +88,28 @@ export const ToolkitSection: React.FC = () => {
         handlePrevCert();
       } else if (e.key === 'ArrowRight') {
         handleNextCert();
+      } else if (e.key === 'Tab' && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedCert, handlePrevCert, handleNextCert]);
+  }, [isModalOpen, handlePrevCert, handleNextCert]);
 
   return (
     <section id="toolkit" className="minimal-toolkit-section">
@@ -150,7 +187,10 @@ export const ToolkitSection: React.FC = () => {
                         <button
                           key={item.title + item.year}
                           type="button"
-                          onClick={() => setSelectedCert(item)}
+                          onClick={(e) => {
+                            triggerRef.current = e.currentTarget;
+                            setSelectedCert(item);
+                          }}
                           className="ledger-row"
                           aria-label={`View ${item.title} certificate`}
                         >
@@ -184,18 +224,23 @@ export const ToolkitSection: React.FC = () => {
               role="dialog"
               aria-modal="true"
               aria-labelledby="cert-modal-title"
-              initial={{ opacity: 0 }}
+              initial={isReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              exit={isReducedMotion ? undefined : { opacity: 0 }}
+              transition={isReducedMotion ? { duration: 0 } : { duration: 0.2 }}
             >
               <motion.div
+                ref={modalRef}
                 className="cert-modal-container"
                 onClick={(e) => e.stopPropagation()}
-                initial={{ opacity: 0, scale: 0.97, y: 8 }}
+                initial={isReducedMotion ? false : { opacity: 0, scale: 0.97, y: 8 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97, y: 8 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                exit={isReducedMotion ? undefined : { opacity: 0, scale: 0.97, y: 8 }}
+                transition={
+                  isReducedMotion
+                    ? { duration: 0 }
+                    : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
+                }
               >
                 <div className="cert-modal-header">
                   <div className="cert-modal-header-left">
@@ -211,6 +256,7 @@ export const ToolkitSection: React.FC = () => {
 
                   <div className="cert-modal-header-right">
                     <button
+                      ref={closeBtnRef}
                       type="button"
                       className="cert-modal-close-btn"
                       onClick={() => setSelectedCert(null)}
