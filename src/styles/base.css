@@ -12,9 +12,15 @@
 html {
   background-color: var(--bg);
   color: var(--ink);
-  scroll-padding-top: 40px;
+  scroll-padding-top: 80px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (max-width: 640px) {
+  html {
+    scroll-padding-top: 64px;
+  }
 }
 
 body {

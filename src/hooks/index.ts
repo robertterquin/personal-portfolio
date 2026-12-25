@@ -1,3 +1,3 @@
 export { useTheme } from './useTheme';
 export { useManilaClock } from './useManilaClock';
-export { useSmoothScroll, keepInPlace, smoothScrollBy } from './useSmoothScroll';
+export { useSmoothScroll, keepInPlace } from './useSmoothScroll';

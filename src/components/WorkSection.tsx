@@ -194,17 +194,18 @@ export const WorkSection: React.FC = () => {
       revealedCountRef.current = 0;
       setRevealedCount(0);
       setShowAll(true);
-      // Kick off project #05 immediately, then stagger subsequent rows one-by-one as they enter view.
+      // Kick off the first archive project immediately, then stagger subsequent rows as they enter view.
       advanceRevealQueue();
       return;
     }
 
     clearQueueTimers();
-    const topBefore = button?.getBoundingClientRect().top;
     setIsClosing(true);
 
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
+      const currentButton = toggleRef.current;
+      const topBefore = currentButton?.getBoundingClientRect().top;
       flushSync(() => {
         setShowAll(false);
         setIsClosing(false);
@@ -213,7 +214,7 @@ export const WorkSection: React.FC = () => {
         inViewSetRef.current.clear();
       });
 
-      if (button && topBefore !== undefined) keepInPlace(button, topBefore);
+      if (currentButton && topBefore !== undefined) keepInPlace(currentButton, topBefore);
     }, CLOSE_DURATION_MS);
   };
 
