@@ -1,6 +1,6 @@
 import React from 'react';
 import { Icon } from '@iconify/react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { personalData } from '../data/portfolioData';
 import heroImg from '../assets/hero.webp';
 import { TiltCard } from './ui/TiltCard';
@@ -8,6 +8,8 @@ import { TiltCard } from './ui/TiltCard';
 const ease = [0.16, 1, 0.3, 1] as const;
 
 export const Hero: React.FC = () => {
+  const isReducedMotion = Boolean(useReducedMotion());
+
   return (
     <section id="top" className="architectural-hero">
       <div className="hero-grid">
@@ -16,9 +18,9 @@ export const Hero: React.FC = () => {
             <span className="hero-title-line-mask">
               <motion.span
                 className="hero-title-line"
-                initial={{ y: '115%' }}
+                initial={isReducedMotion ? false : { y: '115%' }}
                 animate={{ y: '0%' }}
-                transition={{ duration: 0.78, delay: 0.06, ease }}
+                transition={isReducedMotion ? { duration: 0 } : { duration: 0.78, delay: 0.06, ease }}
               >
                 ROBERT
               </motion.span>
@@ -27,9 +29,9 @@ export const Hero: React.FC = () => {
             <span className="hero-title-line-mask">
               <motion.span
                 className="hero-title-line"
-                initial={{ y: '115%' }}
+                initial={isReducedMotion ? false : { y: '115%' }}
                 animate={{ y: '0%' }}
-                transition={{ duration: 0.78, delay: 0.16, ease }}
+                transition={isReducedMotion ? { duration: 0 } : { duration: 0.78, delay: 0.16, ease }}
               >
                 TERQUIN
               </motion.span>
@@ -38,9 +40,9 @@ export const Hero: React.FC = () => {
             <span className="hero-title-line-mask">
               <motion.span
                 className="hero-title-line"
-                initial={{ y: '115%' }}
+                initial={isReducedMotion ? false : { y: '115%' }}
                 animate={{ y: '0%' }}
-                transition={{ duration: 0.78, delay: 0.26, ease }}
+                transition={isReducedMotion ? { duration: 0 } : { duration: 0.78, delay: 0.26, ease }}
               >
                 LAQUI<span className="hero-title-dot">.</span>
               </motion.span>
@@ -49,9 +51,9 @@ export const Hero: React.FC = () => {
 
           <motion.p
             className="hero-role"
-            initial={{ opacity: 0, y: 14 }}
+            initial={isReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.32, ease }}
+            transition={isReducedMotion ? { duration: 0 } : { duration: 0.65, delay: 0.32, ease }}
           >
             {personalData.role}
             <span className="hero-role-dash" aria-hidden="true"> — </span>
@@ -60,18 +62,18 @@ export const Hero: React.FC = () => {
 
           <motion.p
             className="hero-bio"
-            initial={{ opacity: 0, y: 14 }}
+            initial={isReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.38, ease }}
+            transition={isReducedMotion ? { duration: 0 } : { duration: 0.65, delay: 0.38, ease }}
           >
             {personalData.shortBio}
           </motion.p>
 
           <motion.div
             className="hero-achievement-strip"
-            initial={{ opacity: 0, y: 12 }}
+            initial={isReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.48, ease }}
+            transition={isReducedMotion ? { duration: 0 } : { duration: 0.65, delay: 0.48, ease }}
           >
             <a
               href="https://stdominiccollege.edu.ph/Campus_Life/Article/SDCA-Brute4z-Team-Places-2nd-Runner-Up-in-CALABARZON-HackForGov-2025"
@@ -89,9 +91,9 @@ export const Hero: React.FC = () => {
 
         <motion.div
           className="hero-portrait-stage"
-          initial={{ opacity: 0, scale: 0.96 }}
+          initial={isReducedMotion ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.85, delay: 0.2, ease }}
+          transition={isReducedMotion ? { duration: 0 } : { duration: 0.85, delay: 0.2, ease }}
         >
           <TiltCard
             className="portrait-tilt-wrap"
